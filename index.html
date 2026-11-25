@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calendário de Pontos 2027</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Condensed:wght@600;800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: prático e alegre, um planner de parede que se usa todo dia
+   IDEA: cartela de carimbos — cada ponto é um carimbo no dia
+   PICTURE: o próprio ano em 12 meses, com os pontos desenhados como bolinhas
+   COLOUR and TYPE: branco, tinta quase preta, cobalto vivo nos pontos; Sofia Sans Condensed + Instrument Sans
+   LAYOUT: título e placar curto, barra de ferramentas fixa, grade de meses que vai de 4 a 1 coluna */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1013);--ink:light-dark(#17171a,#ecebe6);--mute:light-dark(#6b6a70,#9a99a0);--line:light-dark(#e6e5e1,#26272c);--card:light-dark(#fafaf8,#16171b);--dot:light-dark(#2a3cff,#7d8bff);--hol:light-dark(#e4361b,#ff6b4f);--soft:light-dark(#eef0ff,#1d2140);--fer:light-dark(#2b2b2e,#e4e3de);--jor:#f2b705;--rec:#7b4fc9;--ini:#14a06a;--cli:#f57c00;--pla:light-dark(#111111,#f1f1f1);--fin:#1565d8;--mat:#21a83a;--cha:#a21caf}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font:800 clamp(34px,5vw,52px)/1.05 "Sofia Sans Condensed",sans-serif;margin:0;text-wrap:balance}
+.sub{color:var(--mute);margin:6px 0 0;max-width:62ch}
+.who{display:inline-flex;align-items:center;gap:8px;margin-top:14px;font-size:13px;padding:6px 12px;border-radius:999px;background:var(--soft)}
+.who i{width:8px;height:8px;border-radius:50%;background:var(--mute);flex:none}
+.who.ok i{background:var(--ini)}.who.ro i{background:var(--jor)}.who.err i{background:var(--hol)}
+.score{display:flex;flex-wrap:wrap;gap:10px 32px;margin-top:18px}
+.score div{display:flex;flex-direction:column}
+.score b{font:800 32px/1 "Sofia Sans Condensed",sans-serif;font-variant-numeric:tabular-nums}
+.score span{font-size:13px;color:var(--mute)}
+.bar{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.bar .wrap{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px max(4vw,16px)}
+.seg{display:flex;border:1px solid var(--line);border-radius:999px;padding:3px}
+button{font:500 15px "Instrument Sans",sans-serif;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:999px;min-height:40px;padding:0 16px;cursor:pointer}
+.seg button{border:0}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+button:hover{border-color:var(--mute)}
+button:focus-visible,.d:focus-visible{outline:2px solid var(--dot);outline-offset:2px}
+.sp{flex:1}
+.msg{font-size:13px;color:var(--mute)}
+body.ro .ed-only{display:none!important}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,272px),1fr));gap:22px}
+.m{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 12px 12px}
+.mh{display:flex;justify-content:space-between;align-items:baseline;margin:0 4px 8px}
+.mh h2{font:800 24px/1 "Sofia Sans Condensed",sans-serif;margin:0}
+.mh span{font-size:13px;color:var(--mute);white-space:nowrap;font-variant-numeric:tabular-nums}
+.mh span b{color:var(--dot);font-size:16px}
+.wk,.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+.wk span{font-size:13px;text-align:center;color:var(--mute)}
+.d{position:relative;aspect-ratio:1/1.05;border-radius:8px;border:0;padding:3px 0 0;background:transparent;display:flex;flex-direction:column;align-items:center;gap:2px;font:500 14px "Instrument Sans",sans-serif;color:var(--ink);cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:manipulation;min-height:36px}
+.d:hover{background:var(--soft)}
+.d.we .n{color:var(--mute)}
+.d.has{background:color-mix(in srgb,var(--dot) calc(var(--h)*1%),transparent)}
+.d.hot .n,.d.hot .v{color:#fff}
+.n{min-width:24px;height:22px;border-radius:6px;display:grid;place-items:center;padding:0 3px;line-height:1}
+.d.c-fer .n{background:var(--fer);color:var(--bg);font-weight:600}
+.d.c-jor .n{background:var(--jor);color:#17171a;font-weight:600}
+.d.c-rec .n{background:var(--rec);color:#fff;font-weight:600}
+.d.c-ini .n{background:var(--ini);color:#fff;font-weight:600}
+.ed{position:absolute;top:3px;right:3px;display:flex;flex-direction:column;gap:2px}
+.ed i{width:7px;height:7px;border-radius:50%;box-shadow:0 0 0 1.5px var(--card)}
+.e-cli,.s-cli{background:var(--cli)}.e-pla,.s-pla{background:var(--pla)}.e-fin,.s-fin{background:var(--fin)}.e-mat,.s-mat{background:var(--mat)}.e-cha,.s-cha{background:var(--cha)}.e-none{background:var(--mute)}
+.s-cli,.s-pla,.s-fin,.s-mat,.s-cha{border-radius:50%}
+.ev{list-style:none;margin:10px 4px 0;padding:10px 0 0;border-top:1px solid var(--line);font-size:13px;line-height:1.35;display:grid;gap:4px}
+.ev li{display:grid;grid-template-columns:5.4em minmax(0,1fr);gap:6px;cursor:pointer;border-radius:6px}
+.ev li:hover{background:var(--soft)}
+.ev li:focus-visible{outline:2px solid var(--dot)}
+.ev b{white-space:nowrap;font-variant-numeric:tabular-nums}
+.sw{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px;vertical-align:baseline}
+.s-fer{background:var(--fer)}.s-jor{background:var(--jor)}.s-rec{background:var(--rec)}.s-ini{background:var(--ini)}
+.note{font-size:13px;color:var(--mute);margin:14px 0 0}
+.evd{list-style:none;margin:10px 0 12px;padding:0;display:grid;gap:6px;max-height:38vh;overflow:auto}
+.evd li{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:10px;padding:6px 6px 6px 12px}
+.evd .sw{flex:none;margin:0}
+.evd .t{flex:1;font-size:15px;line-height:1.35}
+.evd small{display:block;color:var(--mute);font-size:13px}
+.evd .del,.evd .edt{flex:none;min-height:38px;padding:0 12px}
+.evd .del{color:var(--hol)}
+.evd li.on{border-color:var(--dot);background:var(--soft)}
+.evd .empty{border-style:dashed;color:var(--mute);padding:10px 12px}
+.box label{display:block;font-size:13px;color:var(--mute);margin:8px 0 4px}
+.box input[type=text],.box input[type=date],.box select{width:100%;min-height:44px;font:16px "Instrument Sans",sans-serif;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--card);color:var(--ink)}
+.box input:focus-visible,.box select:focus-visible{outline:2px solid var(--dot);outline-offset:1px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.dots{display:flex;flex-wrap:wrap;justify-content:center;gap:2px;max-width:30px}
+.dots i{width:6px;height:6px;border-radius:50%;background:var(--dot)}
+.d.hot .dots i{background:#fff}
+.v{font:800 15px/1 "Sofia Sans Condensed",sans-serif;color:var(--dot)}
+.d input{position:absolute;inset:0;width:100%;height:100%;border:2px solid var(--dot);border-radius:8px;text-align:center;font:600 16px "Instrument Sans",sans-serif;background:var(--bg);color:var(--ink);padding:0}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--mute);margin-top:12px}
+.legend i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--dot);margin-right:6px}
+.dlg{position:fixed;inset:0;background:rgb(0 0 0/.45);display:none;place-items:center;z-index:20;padding:16px}
+.dlg.on{display:grid}
+.box{background:var(--bg);border-radius:14px;padding:20px;width:min(560px,100%);border:1px solid var(--line);max-height:92vh;overflow:auto}
+.box h3{margin:0 0 6px;font:800 24px "Sofia Sans Condensed",sans-serif}
+.box h4{margin:18px 0 4px;font:600 15px "Instrument Sans",sans-serif}
+.box p{margin:0 0 10px;color:var(--mute);font-size:15px}
+textarea{width:100%;min-height:120px;font:14px/1.4 ui-monospace,monospace;border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--card);color:var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:10px}
+.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.opt{display:grid;gap:8px}
+.opt button{border-radius:12px;text-align:left;padding:10px 14px;display:flex;flex-direction:column;align-items:flex-start;gap:2px}
+.opt button small{color:var(--mute);font-size:13px}
+@media(max-width:600px){.two{grid-template-columns:1fr}.seg{width:100%}.seg button{flex:1;padding:0 6px;font-size:14px}.sp{display:none}}
+@media print{:root{color-scheme:light}.bar,.dlg,.acc,.seedbox{display:none!important}.grid{grid-template-columns:repeat(3,1fr);gap:10px}.m{break-inside:avoid}}
+
+.acc{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:14px}
+.acc .who{margin-top:0}
+.acc .nm{font-size:14px;color:var(--mute)}
+.err{color:var(--hol);font-size:14px;min-height:1.4em;margin:8px 0 0}
+.box input[type=email],.box input[type=password]{width:100%;min-height:44px;font:16px "Instrument Sans",sans-serif;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--card);color:var(--ink)}
+.link{border:0;padding:0;min-height:0;color:var(--dot);text-decoration:underline;background:none}
+.seedbox{border:1px dashed var(--dot);border-radius:12px;padding:12px 14px;margin:0 0 18px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.seedbox p{margin:0;flex:1 1 260px;font-size:15px}
+.mem{list-style:none;margin:10px 0 4px;padding:0;display:grid;gap:6px;max-height:40vh;overflow:auto}
+.mem li{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:10px;padding:6px 6px 6px 12px}
+.mem .t{flex:1;font-size:15px;line-height:1.35}
+.mem small{display:block;color:var(--mute);font-size:13px}
+.mem .tag{font-size:12px;border-radius:999px;padding:2px 8px;background:var(--soft);white-space:nowrap}
+.mem .rm{flex:none;min-height:38px;padding:0 12px;color:var(--hol)}
+.ok{color:var(--ini);font-size:14px;min-height:1.4em;margin:8px 0 0}
+body.pdf .acc,body.pdf .who,body.pdf .legend .ed-only{display:none!important}
+body.pdf .m,body.pdf header .wrap,body.pdf .legend{background:#fff}
+</style>
+</head>
+<body class="ro">
+<header class="band"><div class="wrap">
+  <h1>Calendário acadêmico de pontos 2027</h1>
+  <p class="sub">Calendário compartilhado da equipe: eventos e pontos ficam salvos online e todos veem as mesmas informações. Quem faz parte do time de editores entra com e-mail e senha para dar pontos e criar, editar ou excluir eventos.</p>
+  <div class="acc">
+    <div class="who" id="who"><i></i><span>Conectando ao banco de dados…</span></div>
+    <span class="nm" id="nm"></span>
+    <button id="bIn">Entrar</button>
+    <button id="bTeam" hidden>Editores</button>
+    <button id="bOut" hidden>Sair</button>
+  </div>
+  <div class="score" id="score"></div>
+</div></header>
+
+<div class="bar"><div class="wrap">
+  <div class="seg ed-only" role="group" aria-label="Modo">
+    <button id="mAdd" aria-pressed="true">+1 ponto</button>
+    <button id="mSub" aria-pressed="false">−1 ponto</button>
+    <button id="mTyp" aria-pressed="false">Digitar</button>
+    <button id="mEv" aria-pressed="false">Eventos</button>
+  </div>
+  <button id="undo" class="ed-only">Desfazer</button>
+  <span class="sp"></span>
+  <span class="msg" id="msg"></span>
+  <button id="bPdf" class="pri">Baixar PDF</button>
+  <button id="bDl">Outros formatos</button>
+  <button id="clr" class="ed-only">Zerar pontos</button>
+</div></div>
+
+<main class="band"><div class="wrap">
+  <div class="seedbox ed-only" id="seedBox" hidden>
+    <p>O banco ainda não tem eventos. Carregue os 123 eventos do calendário acadêmico e do planejamento 2027 de uma vez.</p>
+    <button class="pri" id="seedGo">Carregar eventos</button>
+  </div>
+  <div class="grid" id="grid"></div>
+  <div class="legend">
+    <span><span class="sw s-fer"></span>Feriados</span>
+    <span><span class="sw s-jor"></span>Eventos Jornada Acadêmica</span>
+    <span><span class="sw s-rec"></span>RecuperAí</span>
+    <span><span class="sw s-ini"></span>Início da disciplina</span>
+    <span><span class="sw s-cli"></span>Clima</span>
+    <span><span class="sw s-pla"></span>Planejamento</span>
+    <span><span class="sw s-fin"></span>Financeiro</span>
+    <span><span class="sw s-mat"></span>Matrícula</span>
+    <span><span class="sw s-cha"></span>Chat</span>
+    <span><i></i>1 ponto</span>
+    <span class="ed-only">Clique direito ou toque longo: −1</span>
+    <span class="ed-only">Teclado: + / − ou digite o número; E abre os eventos</span>
+  </div>
+  <p class="note">Clique em qualquer evento da lista de um mês para ver os detalhes e quem fez a última alteração.</p>
+</div></main>
+
+<div class="dlg" id="dlgIn" role="dialog" aria-modal="true" aria-labelledby="ti">
+  <div class="box">
+    <h3 id="ti">Entrar</h3>
+    <p id="inTxt">Use o e-mail e a senha da sua conta do calendário.</p>
+    <form id="fIn" autocomplete="on">
+      <div id="nmRow" hidden><label for="inN">Nome</label><input id="inN" type="text" maxlength="80" autocomplete="name"></div>
+      <label for="inE">E-mail</label><input id="inE" type="email" autocomplete="email" required>
+      <label for="inP">Senha (mínimo 8 caracteres)</label><input id="inP" type="password" minlength="8" autocomplete="current-password" required>
+      <p class="err" id="inErr" role="alert"></p>
+      <div class="row">
+        <button type="button" class="link" id="inSw">Ainda não tenho conta</button>
+        <span class="sp"></span>
+        <button type="button" id="inX">Cancelar</button>
+        <button type="submit" class="pri" id="inGo">Entrar</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="dlg" id="dlgDl" role="dialog" aria-modal="true" aria-labelledby="td">
+  <div class="box">
+    <h3 id="td">Outros formatos</h3>
+    <p>Para conferir os dados em planilha. Os CSV abrem direto no Excel. Para o calendário como na tela, use Baixar PDF.</p>
+    <div class="opt">
+      <button id="dEv">Eventos do ano (CSV)<small>Início, fim, evento, categoria e quem alterou por último</small></button>
+      <button id="dPt">Pontos por dia (CSV)<small>Cada dia com pontos ou eventos, com dia da semana</small></button>
+      <button id="dJs">Backup completo (JSON)<small>Tudo o que está no banco, para guardar ou conferir</small></button>
+    </div>
+    <div class="ed-only">
+      <h4>Importar pontos de um backup antigo</h4>
+      <p>Cole aqui o texto do botão Backup da versão anterior do calendário (ou um backup JSON desta versão). Só os pontos são importados.</p>
+      <textarea id="imp" spellcheck="false"></textarea>
+      <div class="row"><button id="impGo">Importar pontos</button></div>
+    </div>
+    <div class="row"><button class="pri" id="dlX">Fechar</button></div>
+  </div>
+</div>
+
+<div class="dlg" id="dlgTeam" role="dialog" aria-modal="true" aria-labelledby="tt">
+  <div class="box">
+    <h3 id="tt">Time de editores</h3>
+    <p>Só você, como dono do time, pode incluir ou remover editores. Editores podem dar pontos e mexer nos eventos, mas não podem convidar ninguém.</p>
+    <ul class="mem" id="mem"><li class="t">Carregando…</li></ul>
+    <form id="fInv" autocomplete="off">
+      <h4>Convidar editor</h4>
+      <div class="two">
+        <div><label for="invN">Nome</label><input id="invN" type="text" maxlength="80"></div>
+        <div><label for="invE">E-mail</label><input id="invE" type="email" required></div>
+      </div>
+      <p class="err" id="invErr" role="alert"></p><p class="ok" id="invOk" role="status"></p>
+      <div class="row"><button type="button" id="teamX">Fechar</button><button type="submit" class="pri" id="invGo">Enviar convite</button></div>
+    </form>
+  </div>
+</div>
+
+<div class="dlg" id="dlgPw" role="dialog" aria-modal="true" aria-labelledby="tp">
+  <div class="box">
+    <h3 id="tp">Defina sua senha</h3>
+    <p>Você entrou pelo convite. Crie uma senha para entrar das próximas vezes com seu e-mail.</p>
+    <form id="fPw">
+      <label for="pwN">Nova senha (mínimo 8 caracteres)</label><input id="pwN" type="password" minlength="8" autocomplete="new-password" required>
+      <p class="err" id="pwErr" role="alert"></p>
+      <div class="row"><button type="button" id="pwX">Agora não</button><button type="submit" class="pri">Salvar senha</button></div>
+    </form>
+  </div>
+</div>
+
+<div class="dlg" id="dlgEv" role="dialog" aria-modal="true" aria-labelledby="te">
+  <div class="box">
+    <h3 id="te">Eventos</h3>
+    <ul class="evd" id="evd"></ul>
+    <form id="fEv" autocomplete="off" class="ed-only">
+      <label for="evT" id="evLbl">Novo evento</label>
+      <input id="evT" type="text" maxlength="120" placeholder="Ex.: Reunião de alinhamento">
+      <div class="two">
+        <div><label for="evS">Data</label><input id="evS" type="date" min="2027-01-01" max="2027-12-31"></div>
+        <div><label for="evC">Cor</label>
+          <select id="evC"><option value="">Sem cor</option><option value="fer">Feriado</option><option value="jor">Jornada Acadêmica</option><option value="rec">RecuperAí</option><option value="ini">Início da disciplina</option><optgroup label="Bolinha colorida"><option value="cli">Clima (laranja)</option><option value="pla">Planejamento (preto)</option><option value="fin">Financeiro (azul)</option><option value="mat">Matrícula (verde)</option><option value="cha">Chat (roxo)</option></optgroup></select></div>
+        <div><label for="evE">Até o dia (opcional)</label><input id="evE" type="date"></div>
+      </div>
+      <div class="row">
+        <button type="button" id="evCancel" hidden>Cancelar edição</button>
+        <button type="submit" class="pri" id="evGo">Adicionar</button>
+      </div>
+    </form>
+    <div class="row"><button type="button" id="evX">Fechar</button></div>
+  </div>
+</div>
+
+<div class="dlg" id="dlgClr" role="dialog" aria-modal="true" aria-labelledby="tc">
+  <div class="box">
+    <h3 id="tc">Zerar todos os pontos?</h3>
+    <p>Isso apaga os pontos do ano inteiro para toda a equipe. Os eventos continuam. Dá para voltar com Desfazer logo em seguida.</p>
+    <div class="row">
+      <button id="no">Cancelar</button>
+      <button class="pri" id="yes">Zerar tudo</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/appwrite@29.0.0"></script>
+<script>
+/* ===================== CONFIGURAÇÃO =====================
+   Troque só estas linhas, com os dados do seu projeto no Appwrite.
+   ENDPOINT e PROJECT_ID estão em: Appwrite > seu projeto > Settings (Overview). */
+const CONFIG={
+  ENDPOINT:'https://nyc.cloud.appwrite.io/v1',
+  PROJECT_ID:'6b0723f50025e8c1180e',
+  DATABASE_ID:'6b0729ed001077a5b118',
+  TABLE_EVENTOS:'6b072a01000e62843fca',
+  TABLE_PONTOS:'Pontos',
+  TEAM_ID:'6b0728be00312ef4e328'
+};
+/* ======================================================== */
+{
+const Y=2027;
+const SEED=[["b3", "02-04", "", "Aula Inaugural 2027/1", "jor"], ["b4", "02-08", "02-09", "Carnaval", "fer"], ["b5", "02-10", "", "Encontro com o coordenador", "jor"], ["b6", "02-11", "", "Boas-vindas Calouros com a Mediação", ""], ["b7", "02-15", "", "Dia D – Início das aulas 2027/1", "ini"], ["b8", "02-15", "", "Semana de aula ao vivo disciplina 1 (Aula 1)", "ini"], ["b12", "03-15", "", "Semana de aula ao vivo disciplina 2 (Aula 1)", "ini"], ["b13", "03-16", "", "Boas-vindas Calouros com a Mediação", ""], ["b15", "03-26", "", "Paixão de Cristo", "fer"], ["b18", "04-12", "04-24", "Quinzena de Extensão", ""], ["b19", "04-20", "", "Boas-vindas Calouros com a Mediação", ""], ["b20", "04-21", "", "Tiradentes", "fer"], ["b22", "04-26", "04-30", "RecuperAí", "rec"], ["b23", "05-01", "", "Dia do Trabalho", "fer"], ["b29", "05-27", "", "Corpus Christi", "fer"], ["b31", "05-31", "06-05", "RecuperAí", "rec"], ["b34", "06-21", "07-03", "Quinzena de Extensão", ""], ["b35", "09-07", "", "Independência do Brasil", "fer"], ["b36", "10-12", "", "Nossa Senhora Aparecida", "fer"], ["b37", "11-02", "", "Finados", "fer"], ["b38", "11-15", "", "Proclamação da República", "fer"], ["b39", "11-20", "", "Consciência Negra", "fer"], ["b40", "12-25", "", "Natal", "fer"], ["p32", "01-01", "01-31", "Validação de documentos", ""], ["p33", "01-01", "01-31", "Ajustes de descontos - Convênio Empresa, ENEM, Quero Bolsa, Amigo Edu, Educa+", ""], ["p34", "01-01", "01-31", "Monitorar Autosserviço", ""], ["p35", "01-01", "", "Novo Marco Inicio", ""], ["p36", "01-01", "01-04", "Verificar sobre escala 5x2 (Fran)", ""], ["p37", "01-04", "01-10", "Transposição das matrizes", ""], ["p38", "01-04", "01-29", "Premiações para maior quantidade de atendimentos e nota", "cli"], ["p39", "01-05", "01-11", "Reajuste Anual Financeiro", ""], ["p40", "01-11", "01-31", "Vencimento do boleto", ""], ["p41", "02-01", "02-28", "Estágio E.R", "cha"], ["p42", "02-01", "02-28", "Premiação - Brinde Semanal (curva de nota e produtividade)", "cli"], ["p43", "02-01", "02-28", "Premiação - Destaque do mês (Melhor média de nota; sem abs; e dentro da média de produtividade)", "cli"], ["p44", "02-05", "", "Dia temático Carnaval", "cli"], ["p45", "02-10", "02-28", "Vencimento de Boleto (1º de Calouros e 2º dos veteranos)", "fin"], ["p46", "03-01", "03-31", "Validação de horas (HC)", "pla"], ["p47", "03-01", "03-31", "Premiação - Destaque do mês (Melhor média de nota; sem abs; e dentro da média de produtividade)", "cli"], ["p48", "03-01", "03-31", "Premiação - Brinde semanal (curva de nota/produtividade)", "cli"], ["p49", "03-08", "", "Dia das Mulheres", "cli"], ["p50", "03-10", "03-31", "Alteração de vencimento e ajustes de descontos", "fin"], ["p51", "03-15", "03-31", "Pesquisa de Pulso", "pla"], ["p52", "03-22", "03-26", "Evento de Caça aos Ovos", "cli"], ["p53", "04-01", "04-14", "Planejamento Feedbacks", "pla"], ["p54", "04-01", "04-30", "Preparação para a Rematrícula", "pla"], ["p55", "04-01", "04-30", "Destaque dos três meses (janeiro, fevereiro e março)", "cli"], ["p56", "04-12", "04-30", "Alteração de vencimento e ajustes de descontos", "fin"], ["p57", "04-15", "04-30", "Aplicação dos Feedbacks", "pla"], ["p58", "04-15", "04-30", "Férias e folgas alinhadas conforme a demanda", "pla"], ["p1", "05-01", "05-31", "Férias e folgas", "pla"], ["p2", "05-03", "05-31", "Rematrícula", "pla"], ["p3", "05-03", "05-31", "Descompressão", "cli"], ["p4", "05-03", "", "Abrir canal de rematrícula", "mat"], ["p5", "05-07", "", "Dia das mães", "cli"], ["p6", "05-10", "05-31", "Alteração de vencimento", "fin"], ["p7", "05-31", "", "Fechamento CRA", "pla"], ["p8", "05-31", "", "Destaque do mês (Melhor média de nota; sem abs; e dentro da média de produtividade)", "cli"], ["p9", "06-01", "06-30", "Reajuste anual calouros de 26/2", "fin"], ["p10", "06-01", "06-30", "Monitoria do autosserviço", "mat"], ["p11", "06-01", "06-30", "Financeiro de 2027/2 liberado", "fin"], ["p12", "06-01", "06-30", "Regulamentos de 2027/2", "fin"], ["p13", "06-01", "06-30", "Férias e folgas", "pla"], ["p14", "06-01", "06-30", "Acompanhamento de ajustes realizados pela rematrícula", "mat"], ["p15", "06-01", "06-30", "Festa junina", "cli"], ["p16", "06-01", "06-30", "Descompressão", "cli"], ["p17", "06-01", "06-30", "Ajustes de descontos – Convênio Empresa, ENEM, Quero Bolsa, Amigo Edu, Educa Mais Brasil...", "fin"], ["p18", "06-10", "06-30", "Alteração de vencimento", "fin"], ["p19", "06-30", "", "Destaque do mês (Melhor média de nota; sem abs; e dentro da média de produtividade)", "cli"], ["p20", "07-01", "07-30", "Acompanhamento de ajustes realizados pela rematrícula", "mat"], ["p21", "07-01", "07-30", "Monitoria do autosserviço", "mat"], ["p22", "07-01", "07-30", "Brinde semanal (curva de nota/produtividade)", "cli"], ["p23", "07-10", "", "Encerramento de 2027/1", "pla"], ["p24", "07-12", "07-30", "Alteração de vencimento", "fin"], ["p25", "07-14", "", "Aula inaugural 2027/2", "pla"], ["p26", "07-16", "", "Boas vindas calouros com a mediação", "pla"], ["p27", "07-19", "", "Início das aulas de 2027/2", "pla"], ["p28", "08-02", "08-31", "Estágio R.E.", "cha"], ["p29", "08-10", "08-31", "Alteração de vencimento", "fin"], ["p30", "08-17", "", "Boas vindas calouros com a mediação", "pla"], ["p31", "08-25", "", "Abertura da XVII joia", "pla"], ["p59", "09-01", "09-30", "Férias e folgas", "cli"], ["p60", "09-01", "09-14", "Planejamento Feedbacks", "pla"], ["p61", "09-01", "09-30", "Ações Setembro Amarelo", "cli"], ["p62", "09-10", "09-30", "Alteração de vencimento", "fin"], ["p63", "09-13", "09-25", "Quinzena de Extensão", "pla"], ["p64", "09-15", "09-30", "Aplicar Feedbacks", "pla"], ["p65", "09-22", "", "Boas vindas calouros com a mediação", "pla"], ["p66", "09-30", "", "Destaque do mês (Melhor média de nota; sem abs; e dentro da média de produtividade)", "cli"], ["p67", "10-01", "10-31", "Férias e folgas", "cli"], ["p68", "10-01", "10-31", "Descompressão", "cli"], ["p69", "10-01", "10-31", "Ações Outubro Rosa", "cli"], ["p70", "10-08", "", "Dia das Crianças", "cli"], ["p71", "10-11", "10-15", "Fim do tempo hábil - Estágio Obrigatório", "mat"], ["p72", "10-11", "10-31", "Alteração de vencimento", "fin"], ["p73", "10-15", "", "Dia dos Professores", "pla"], ["p74", "10-25", "10-30", "Recupera Aí", "rec"], ["p75", "10-28", "", "Boas vindas calouros com a mediação", "pla"], ["p76", "10-29", "", "Dia das Bruxas", "cli"], ["p77", "10-31", "", "Destaque do mês (Melhor média de nota; sem abs; e dentro da média de produtividade)", "cli"], ["p78", "11-01", "11-30", "Regulamentos 2028/1", "fin"], ["p79", "11-01", "11-30", "Ajustes de descontos - Convênio Empresa, ENEM, Quero Bolsa, Amigo Edu, Educa Mais Brasil...", "fin"], ["p80", "11-01", "11-30", "Férias e folgas", "cli"], ["p81", "11-01", "11-30", "Ações Novembro Azul", "cli"], ["p82", "11-01", "11-30", "Rematrícula 2028/1", "pla"], ["p83", "11-01", "", "Abrir o canal de rematrícula", "mat"], ["p84", "11-01", "11-30", "Acompanhamento de ajustes realizados pela rematrícula", "mat"], ["p85", "11-01", "11-30", "Monitoria do autosserviço", "mat"], ["p86", "11-10", "11-30", "Alteração de vencimento", "fin"], ["p87", "11-22", "12-04", "Quinzena de Extensão", "pla"], ["p88", "11-22", "11-27", "Recupera Aí", "rec"], ["p89", "11-22", "11-30", "Reajuste Anual", "fin"], ["p90", "11-22", "11-26", "Fim do tempo hábil - disciplina 4", "mat"], ["p91", "11-22", "11-30", "Financeiro de 2028/1 liberado", "fin"], ["p92", "11-22", "11-30", "Fechamento Anual - CRA", "cli"], ["p93", "12-01", "12-31", "Rematrícula Bonificada", "mat"], ["p94", "12-01", "12-14", "Planejamento feedbacks", "pla"], ["p95", "12-10", "12-31", "Alteração de vencimento", "fin"], ["p96", "12-11", "", "Encerramento 2027/2", "pla"], ["p97", "12-15", "12-31", "Aplicar feedbacks", "pla"], ["p98", "12-20", "12-31", "Férias Coletivas", "pla"], ["p99", "12-24", "", "Ponte Natal", "fer"], ["p100", "12-31", "", "Ano Novo", "fer"]];
+const MESES=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+const DIAS=['domingo','segunda','terça','quarta','quinta','sexta','sábado'];
+const SEM=['D','S','T','Q','Q','S','S'];
+const pad=n=>String(n).padStart(2,'0');
+const PRI=['fer','ini','rec','jor'],DOTC=['cli','pla','fin','mat','cha'],ALLC=[...PRI,...DOTC];
+const CATN={'':'Sem cor',fer:'Feriado',jor:'Jornada Acadêmica',rec:'RecuperAí',ini:'Início da disciplina',cli:'Clima',pla:'Planejamento',fin:'Financeiro',mat:'Matrícula',cha:'Chat'};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const fmt=n=>n.toLocaleString('pt-BR');
+const key=(m,d)=>`${Y}-${pad(m+1)}-${pad(d)}`;
+const fmtAt=iso=>{const d=new Date(iso);return isNaN(d)?'':d.toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})};
+
+let client=null,account=null,tdb=null,teams=null,me=null,canWrite=false,isOwner=false,ready=false;
+let EVS={},srvPts={},pts={},ALL=[],DAY={};
+const want={},busy={};
+let hist=[],mode='add',needBuild=false;
+const DB=CONFIG.DATABASE_ID,T_EV=CONFIG.TABLE_EVENTOS,T_PT=CONFIG.TABLE_PONTOS;
+
+const setMsg=t=>{$('msg').textContent=t};
+function status(cls,t){$('who').className='who '+cls;$('who').querySelector('span').textContent=t}
+const myName=()=>me?(me.name||me.email||'alguém'):'';
+function applyRole(){
+  document.body.classList.toggle('ro',!canWrite);
+  $('bIn').hidden=!!me;$('bOut').hidden=!me;$('bTeam').hidden=!isOwner;$('nm').textContent=me?myName():'';
+  if(!ready)return;
+  if(canWrite)status('ok','Você pode editar · tudo é salvo online para a equipe');
+  else if(me)status('ro','Somente leitura · peça para ser incluído no time de editores');
+  else status('ro','Somente leitura · entre com sua conta para editar');
+  $('seedBox').hidden=!(canWrite&&ready&&!Object.keys(EVS).length);
+}
+const okEv=v=>v&&typeof v.t==='string'&&/^\d\d-\d\d$/.test(v.s)&&(!v.e||/^\d\d-\d\d$/.test(v.e));
+const covers=(ev,k)=>`${Y}-${ev.s}`<=k&&k<=`${Y}-${ev.e||ev.s}`;
+const fromRow=r=>okEv(r)?{s:r.s,e:r.e||'',t:String(r.t).slice(0,120),c:ALLC.includes(r.c)?r.c:'',by:typeof r.by==='string'?r.by:'',at:typeof r.at==='string'?r.at:''}:null;
+
+function rebuildDays(){
+  ALL=Object.entries(EVS).map(([id,v])=>({id,...v})).sort((a,b)=>a.s<b.s?-1:a.s>b.s?1:(a.e||a.s)<(b.e||b.s)?-1:(a.e||a.s)>(b.e||b.s)?1:0);
+  DAY={};
+  for(const ev of ALL){
+    const a=new Date(Y,+ev.s.slice(0,2)-1,+ev.s.slice(3)),b=ev.e?new Date(Y,+ev.e.slice(0,2)-1,+ev.e.slice(3)):a;
+    for(let d=new Date(a);d<=b;d.setDate(d.getDate()+1)){
+      const k=`${Y}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+      const o=DAY[k]||(DAY[k]={t:[],c:'',dots:[],plain:false});
+      o.t.push(ev.t);
+      if(PRI.includes(ev.c)){if(!o.c||PRI.indexOf(ev.c)<PRI.indexOf(o.c))o.c=ev.c}
+      else if(DOTC.includes(ev.c)){if(!o.dots.includes(ev.c))o.dots.push(ev.c)}
+      else o.plain=true;
+    }
+  }
+}
+function evList(m){
+  const mm=pad(m+1),items=ALL.filter(x=>x.s.slice(0,2)===mm);
+  if(!items.length)return '';
+  return `<ul class="ev">${items.map(ev=>`<li tabindex="0" role="button" data-id="${esc(ev.id)}" data-s="${esc(ev.s)}"><b>${ev.c?`<span class="sw s-${ev.c}"></span>`:''}${+ev.s.slice(3)}${ev.e?' a '+(+ev.e.slice(3)):''}</b><span>${esc(ev.t)}</span></li>`).join('')}</ul>`;
+}
+function cellInner(k,d){
+  const n=pts[k]||0;let mark='';
+  if(n>0&&n<=6)mark=`<span class="dots">${'<i></i>'.repeat(n)}</span>`;
+  else if(n>6)mark=`<span class="v">${n}</span>`;
+  const ev=DAY[k];let ed='';
+  if(ev){
+    const ds=DOTC.filter(c=>ev.dots.includes(c)).map(c=>`<i class="e-${c}"></i>`);
+    if(ev.plain&&!ev.c)ds.push('<i class="e-none"></i>');
+    if(ds.length)ed=`<span class="ed">${ds.join('')}</span>`;
+  }
+  return `<span class="n">${d}</span>${mark}${ed}`;
+}
+function paint(el){
+  if(el.querySelector('input'))return;
+  const k=el.dataset.k,n=pts[k]||0,mx=Math.max(1,...Object.values(pts));
+  const h=n?Math.round(12+60*(n/mx)):0;
+  el.style.setProperty('--h',h);
+  el.classList.toggle('has',n>0);el.classList.toggle('hot',h>45);
+  el.innerHTML=cellInner(k,+k.slice(8));
+  el.setAttribute('aria-label',`${+k.slice(8)} de ${MESES[+k.slice(5,7)-1]}: ${n} ponto${n===1?'':'s'}${DAY[k]?', '+DAY[k].t.join('; '):''}`);
+}
+const repaintAll=()=>{document.querySelectorAll('.d').forEach(paint);totals()};
+function build(){
+  if($('grid').querySelector('.d input')){needBuild=true;return}
+  const f=document.activeElement,fk=f&&f.dataset?f.dataset.k:null;
+  $('grid').innerHTML=MESES.map((nome,m)=>{
+    const first=new Date(Y,m,1).getDay(),dim=new Date(Y,m+1,0).getDate();
+    let cells='<span></span>'.repeat(first);
+    for(let d=1;d<=dim;d++){
+      const k=key(m,d),wd=(first+d-1)%7,ev=DAY[k];
+      const cls=['d',wd===0||wd===6?'we':'',ev&&ev.c?'c-'+ev.c:''].join(' ');
+      cells+=`<button class="${cls}" data-k="${k}"${ev?` title="${esc(ev.t.join(' · '))}"`:''}></button>`;
+    }
+    return `<section class="m"><div class="mh"><h2>${nome}</h2><span id="t${m}"></span></div><div class="wk">${SEM.map(s=>`<span>${s}</span>`).join('')}</div><div class="days">${cells}</div>${evList(m)}</section>`;
+  }).join('');
+  repaintAll();
+  if(fk){const el=$('grid').querySelector(`.d[data-k="${fk}"]`);if(el)el.focus()}
+}
+function totals(){
+  let tot=0,dias=0,best=['',0];const mTot=Array(12).fill(0);
+  for(const [k,n] of Object.entries(pts)){if(!n)continue;tot+=n;dias++;mTot[+k.slice(5,7)-1]+=n;if(n>best[1])best=[k,n]}
+  mTot.forEach((v,m)=>{const t=$('t'+m);if(t)t.innerHTML=`<b>${fmt(v)}</b> pts`});
+  const bm=mTot.indexOf(Math.max(...mTot));
+  const bd=best[0]?`${+best[0].slice(8)}/${best[0].slice(5,7)} · ${best[1]} pts`:'—';
+  $('score').innerHTML=[[fmt(tot),'pontos no ano'],[fmt(dias),'dias pontuados'],
+    [dias?(tot/dias).toLocaleString('pt-BR',{maximumFractionDigits:1}):'0','média por dia pontuado'],
+    [tot?MESES[bm]:'—','melhor mês'],[bd,'melhor dia'],[fmt(ALL.length),'eventos no ano']
+  ].map(([b,s])=>`<div><b>${esc(b)}</b><span>${s}</span></div>`).join('');
+}
+
+/* ---------- Appwrite: leitura e gravação ---------- */
+async function listAll(tableId){
+  const out=[];let cursor=null;
+  for(let i=0;i<50;i++){
+    const q=[Appwrite.Query.limit(100)];if(cursor)q.push(Appwrite.Query.cursorAfter(cursor));
+    const r=await tdb.listRows({databaseId:DB,tableId,queries:q});
+    out.push(...r.rows);if(r.rows.length<100)break;cursor=r.rows[r.rows.length-1].$id;
+  }
+  return out;
+}
+async function putRow(tableId,rowId,data){return tdb.upsertRow({databaseId:DB,tableId,rowId,data})}
+async function delRow(tableId,rowId){try{await tdb.deleteRow({databaseId:DB,tableId,rowId})}catch(e){if(e&&e.code===404)return;throw e}}
+async function retry(fn){
+  for(let i=0;;i++){try{return await fn()}catch(e){if((e&&(e.code===429||e.code>=500||!e.code))&&i<3){await sleep(1200*(i+1)+Math.random()*600);continue}throw e}}
+}
+function fail(e){
+  const c=e&&e.code;
+  if(c===401||c===403){canWrite=false;applyRole();setMsg(me?'Sem permissão para editar — peça para ser incluído no time de editores':'Entre com sua conta para editar')}
+  else if(c===404)setMsg('Tabela não encontrada — confira o DATABASE_ID e os nomes das tabelas');
+  else setMsg('Não foi possível salvar agora. Tente de novo em instantes.');
+  console.warn(e);
+}
+const deny=()=>setMsg(me?'Somente leitura — você não está no time de editores':'Entre com sua conta para editar');
+function mergePts(){pts={...srvPts};for(const k in want){if(want[k]>0)pts[k]=want[k];else delete pts[k]}}
+async function flushPt(k){
+  if(busy[k]||!tdb)return;busy[k]=true;setMsg('Salvando…');
+  try{
+    for(;;){
+      const n=want[k];
+      await retry(()=>n>0?putRow(T_PT,k,{n,by:myName(),at:new Date().toISOString()}):delRow(T_PT,k));
+      if(n>0)srvPts[k]=n;else delete srvPts[k];
+      if(want[k]===n)break;
+    }
+    delete want[k];setMsg('Salvo');
+  }catch(e){delete want[k];mergePts();repaintAll();fail(e)}
+  finally{busy[k]=false}
+}
+function applyPts(list){for(const [k,v] of list){want[k]=v;if(v>0)pts[k]=v;else delete pts[k]}repaintAll()}
+async function bulkPts(list){
+  applyPts(list);
+  for(const [k] of list){if(!canWrite)break;await flushPt(k)}
+  if(!canWrite){for(const [k] of list)if(!busy[k])delete want[k];mergePts();repaintAll()}
+}
+function setPts(k,v,record=true){
+  if(!canWrite)return deny();
+  v=Math.max(0,Math.min(9999,Math.round(v||0)));
+  const old=pts[k]||0;if(v===old)return;
+  if(record)hist.push({pt:[[k,old]]});
+  applyPts([[k,v]]);flushPt(k);
+}
+async function writeEv(id,data,record=true){
+  if(!canWrite)return deny();
+  const old=EVS[id]?{...EVS[id]}:null;
+  if(record)hist.push({ev:[[id,old]]});
+  if(data)EVS[id]=data;else delete EVS[id];
+  afterEv();setMsg('Salvando…');
+  try{await retry(()=>data?putRow(T_EV,id,{s:data.s,e:data.e,t:data.t,c:data.c,by:data.by,at:data.at}):delRow(T_EV,id));setMsg(data?'Evento salvo':'Evento excluído — use Desfazer se precisar')}
+  catch(e){if(old)EVS[id]=old;else delete EVS[id];if(record)hist.pop();afterEv();fail(e)}
+}
+function afterEv(){rebuildDays();build();if($('dlgEv').classList.contains('on'))renderEvd();applyRole()}
+
+async function loadAll(){
+  const [evRows,ptRows]=await Promise.all([listAll(T_EV),listAll(T_PT)]);
+  const o={};evRows.forEach(r=>{const v=fromRow(r);if(v)o[r.$id]=v});EVS=o;
+  const p={};ptRows.forEach(r=>{if(/^2027-\d\d-\d\d$/.test(r.$id)&&Number.isFinite(+r.n)&&+r.n>0)p[r.$id]=Math.round(+r.n)});srvPts=p;
+  mergePts();afterEv();
+}
+let rtOk=false,lastLoad=0;
+async function subscribe(){
+  const onEv=r=>{const del=(r.events||[]).some(e=>e.endsWith('.delete'));const id=r.payload&&r.payload.$id;if(!id)return;
+    if(del)delete EVS[id];else{const v=fromRow(r.payload);if(v)EVS[id]=v}afterEv()};
+  const onPt=r=>{const del=(r.events||[]).some(e=>e.endsWith('.delete'));const p=r.payload||{},id=p.$id;if(!id||want[id]!==undefined)return;
+    if(del||!(+p.n>0))delete srvPts[id];else srvPts[id]=Math.round(+p.n);mergePts();repaintAll()};
+  const chEv=`tablesdb.${DB}.tables.${T_EV}.rows`,chPt=`tablesdb.${DB}.tables.${T_PT}.rows`;
+  try{
+    if(typeof Appwrite.Realtime==='function'){const rt=new Appwrite.Realtime(client);await rt.subscribe(chEv,onEv);await rt.subscribe(chPt,onPt);rtOk=true}
+    else if(typeof client.subscribe==='function'){client.subscribe(chEv,onEv);client.subscribe(chPt,onPt);rtOk=true}
+  }catch(e){console.warn('Tempo real indisponível',e)}
+}
+async function refresh(){if(!tdb)return;try{await loadAll();lastLoad=Date.now()}catch(e){console.warn(e)}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&Date.now()-lastLoad>(rtOk?600000:60000))refresh()});
+setInterval(()=>{if(!rtOk&&document.visibilityState==='visible')refresh()},90000);
+
+async function whoAmI(){
+  me=null;canWrite=false;isOwner=false;
+  try{me=await account.get()}catch(e){me=null}
+  if(me){try{const r=await teams.list();canWrite=(r.teams||[]).some(t=>t.$id===CONFIG.TEAM_ID)}catch(e){canWrite=false}}
+  if(canWrite){try{const m=await listMembers();const mine=m.find(x=>x.userId===me.$id);isOwner=!!(mine&&(mine.roles||[]).includes('owner'))}catch(e){isOwner=false}}
+  applyRole();if($('dlgEv').classList.contains('on'))renderEvd();
+}
+
+/* ---------- login ---------- */
+let signUp=false;
+function setSign(v){signUp=v;$('nmRow').hidden=!v;$('ti').textContent=v?'Criar conta':'Entrar';$('inGo').textContent=v?'Criar conta':'Entrar';
+  $('inSw').textContent=v?'Já tenho conta':'Ainda não tenho conta';$('inTxt').textContent=v?'Depois de criar a conta, peça ao responsável para incluir você no time de editores.':'Use o e-mail e a senha da sua conta do calendário.';
+  $('inP').autocomplete=v?'new-password':'current-password';$('inErr').textContent=''}
+$('bIn').addEventListener('click',()=>{setSign(false);open('dlgIn');setTimeout(()=>$('inE').focus(),30)});
+$('inSw').addEventListener('click',()=>setSign(!signUp));
+$('inX').addEventListener('click',()=>close('dlgIn'));
+$('fIn').addEventListener('submit',async e=>{
+  e.preventDefault();if(!account){$('inErr').textContent='O banco ainda não foi configurado nesta página.';return}
+  const email=$('inE').value.trim(),password=$('inP').value,name=$('inN').value.trim();
+  $('inGo').disabled=true;$('inErr').textContent='';
+  try{
+    if(signUp)await account.create({userId:Appwrite.ID.unique(),email,password,name:name||undefined});
+    await account.createEmailPasswordSession({email,password});
+    close('dlgIn');$('inP').value='';await whoAmI();if(ready)await refresh();else await connect();
+    setMsg(canWrite?'Bem-vindo! Você pode editar':'Conta conectada — aguardando inclusão no time de editores');
+  }catch(err){
+    const c=err&&err.code,t=err&&err.type||'';
+    $('inErr').textContent=c===401?'E-mail ou senha incorretos.':c===409?'Já existe uma conta com esse e-mail. Use "Já tenho conta".':c===429?'Muitas tentativas. Espere um minuto e tente de novo.':t.includes('password')?'A senha precisa ter pelo menos 8 caracteres e não pode ser muito comum.':'Não foi possível entrar: '+((err&&err.message)||'erro desconhecido');
+  }finally{$('inGo').disabled=false}
+});
+$('bOut').addEventListener('click',async()=>{try{await account.deleteSession({sessionId:'current'})}catch(e){}hist=[];await whoAmI();setMsg('Você saiu')});
+
+/* ---------- interação com a grade ---------- */
+function typeIn(el){
+  const k=el.dataset.k,inp=document.createElement('input');
+  inp.type='number';inp.min=0;inp.inputMode='numeric';inp.value=pts[k]||'';inp.setAttribute('aria-label','Pontos do dia');
+  el.appendChild(inp);inp.focus();inp.select();
+  const done=ok=>{if(!inp.isConnected)return;const v=inp.value;inp.remove();if(ok)setPts(k,+v);paint(el);el.focus();if(needBuild){needBuild=false;build()}};
+  inp.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')done(true);if(e.key==='Escape')done(false)});
+  inp.addEventListener('blur',()=>done(true));
+  inp.addEventListener('click',e=>e.stopPropagation());
+}
+const g=$('grid');let lp=null,lpFired=false;
+g.addEventListener('click',e=>{
+  const li=e.target.closest('.ev li');
+  if(li){openEv(`${Y}-${li.dataset.s}`);if(canWrite)startEdit(li.dataset.id);return}
+  const el=e.target.closest('.d');if(!el||e.target.tagName==='INPUT')return;
+  if(lpFired){lpFired=false;return}
+  const k=el.dataset.k,v=pts[k]||0;
+  if(!canWrite||mode==='ev')openEv(k);else if(mode==='typ')typeIn(el);else setPts(k,mode==='add'?v+1:v-1);
+});
+g.addEventListener('contextmenu',e=>{const el=e.target.closest('.d');if(!el||!canWrite)return;e.preventDefault();if(lpFired)return;setPts(el.dataset.k,(pts[el.dataset.k]||0)-1)});
+g.addEventListener('pointerdown',e=>{const el=e.target.closest('.d');if(!el||e.pointerType==='mouse'||!canWrite)return;lpFired=false;lp=setTimeout(()=>{lpFired=true;setPts(el.dataset.k,(pts[el.dataset.k]||0)-1)},550)});
+['pointerup','pointerleave','pointercancel'].forEach(t=>g.addEventListener(t,()=>clearTimeout(lp)));
+g.addEventListener('keydown',e=>{
+  const li=e.target.closest('.ev li');
+  if(li){if(e.key==='Enter'||e.key===' '){e.preventDefault();openEv(`${Y}-${li.dataset.s}`);if(canWrite)startEdit(li.dataset.id)}return}
+  const el=e.target.closest('.d');if(!el||e.target.tagName==='INPUT')return;
+  const k=el.dataset.k,v=pts[k]||0;
+  if(e.key==='e'||e.key==='E'){e.preventDefault();openEv(k)}
+  else if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)){
+    e.preventDefault();const all=[...document.querySelectorAll('.d')],i=all.indexOf(el);
+    const j=i+({ArrowLeft:-1,ArrowRight:1,ArrowUp:-7,ArrowDown:7})[e.key];if(all[j])all[j].focus();
+  }
+  else if(!canWrite)return;
+  else if(e.key==='+'||e.key==='='){e.preventDefault();setPts(k,v+1)}
+  else if(e.key==='-'||e.key==='Backspace'){e.preventDefault();setPts(k,v-1)}
+  else if(e.key==='Delete'){e.preventDefault();setPts(k,0)}
+  else if(/^[0-9]$/.test(e.key)){e.preventDefault();typeIn(el);el.querySelector('input').value=e.key}
+});
+const modes={mAdd:'add',mSub:'sub',mTyp:'typ',mEv:'ev'};
+Object.keys(modes).forEach(id=>$(id).addEventListener('click',()=>{mode=modes[id];Object.keys(modes).forEach(o=>$(o).setAttribute('aria-pressed',o===id));setMsg(mode==='ev'?'Clique num dia para ver, criar ou excluir eventos':'')}));
+const open=id=>$(id).classList.add('on'),close=id=>$(id).classList.remove('on');
+
+/* ---------- diálogo de eventos ---------- */
+let evDay=null,editId=null;
+function renderEvd(){
+  const list=ALL.filter(ev=>covers(ev,evDay));
+  $('evd').innerHTML=list.length?list.map(ev=>{
+    const per=ev.e?`${+ev.s.slice(3)}/${ev.s.slice(0,2)} a ${+ev.e.slice(3)}/${ev.e.slice(0,2)}`:'';
+    const info=[CATN[ev.c]||'Sem cor',per].filter(Boolean).join(' · ');
+    const by=ev.at?`<small>Alterado${ev.by?' por '+esc(ev.by):''} em ${esc(fmtAt(ev.at))}</small>`:'';
+    const btns=canWrite?`<button type="button" class="edt" data-id="${esc(ev.id)}" aria-label="Editar ${esc(ev.t)}">Editar</button><button type="button" class="del" data-id="${esc(ev.id)}" aria-label="Excluir ${esc(ev.t)}">Excluir</button>`:'';
+    return `<li class="${ev.id===editId?'on':''}">${ev.c?`<span class="sw s-${ev.c}"></span>`:'<span class="sw"></span>'}<span class="t">${esc(ev.t)}<small>${esc(info)}</small>${by}</span>${btns}</li>`;
+  }).join(''):'<li class="empty">Nenhum evento neste dia.</li>';
+}
+function resetForm(){
+  editId=null;$('evT').value='';$('evE').value='';$('evC').value='';$('evS').value=evDay;$('evE').min=evDay;$('evE').max=`${Y}-12-31`;
+  $('evLbl').textContent='Novo evento';$('evGo').textContent='Adicionar';$('evCancel').hidden=true;
+}
+function openEv(k){
+  evDay=k;$('te').textContent=`Eventos de ${+k.slice(8)} de ${MESES[+k.slice(5,7)-1]}`;
+  resetForm();renderEvd();open('dlgEv');setTimeout(()=>(canWrite?$('evT'):$('evX')).focus(),30);
+}
+function startEdit(id){
+  const ev=ALL.find(x=>x.id===id);if(!ev)return;editId=id;
+  $('evT').value=ev.t;$('evC').value=ev.c||'';$('evS').value=`${Y}-${ev.s}`;$('evE').min=`${Y}-${ev.s}`;$('evE').value=ev.e?`${Y}-${ev.e}`:'';
+  $('evLbl').textContent='Editando evento';$('evGo').textContent='Salvar alteração';$('evCancel').hidden=false;
+  renderEvd();$('evT').focus();$('evT').select();
+}
+$('evS').addEventListener('change',()=>{const s=$('evS').value;if(s){$('evE').min=s;if($('evE').value&&$('evE').value<=s)$('evE').value=''}});
+$('evCancel').addEventListener('click',()=>{resetForm();renderEvd()});
+$('evd').addEventListener('click',e=>{
+  const ed=e.target.closest('.edt');if(ed){startEdit(ed.dataset.id);return}
+  const b=e.target.closest('.del');if(!b)return;
+  const id=b.dataset.id;if(id===editId)resetForm();writeEv(id,null);
+});
+$('fEv').addEventListener('submit',e=>{
+  e.preventDefault();if(!canWrite)return deny();
+  const t=$('evT').value.trim();if(!t){$('evT').focus();return}
+  let s=$('evS').value;if(!s||!s.startsWith(Y+'-'))s=evDay;
+  let en=$('evE').value;if(!en||en<=s||!en.startsWith(Y+'-'))en='';
+  const c=ALLC.includes($('evC').value)?$('evC').value:'';
+  const data={s:s.slice(5),e:en?en.slice(5):'',t:t.slice(0,120),c,by:myName(),at:new Date().toISOString()};
+  const id=editId||('u'+Date.now().toString(36)+Math.random().toString(36).slice(2,6));
+  resetForm();writeEv(id,data);$('evT').focus();
+});
+$('evX').addEventListener('click',()=>close('dlgEv'));
+
+/* ---------- carga inicial, desfazer, zerar ---------- */
+$('seedGo').addEventListener('click',async()=>{
+  if(!canWrite)return deny();
+  $('seedGo').disabled=true;let ok=0;
+  for(const [id,s,e,t,c] of SEED){
+    if(EVS[id])continue;
+    try{await retry(()=>putRow(T_EV,id,{s,e,t,c,by:'',at:''}));EVS[id]={s,e,t,c,by:'',at:''};ok++;
+      if(ok%10===0){setMsg(`Carregando eventos… ${ok} de ${SEED.length}`);rebuildDays();build()}}
+    catch(err){fail(err);break}
+  }
+  $('seedGo').disabled=false;afterEv();setMsg(`${ok} eventos carregados`);
+});
+$('undo').addEventListener('click',async()=>{
+  const last=hist.pop();if(!last){setMsg('Nada para desfazer');return}
+  if(last.pt)await bulkPts(last.pt);
+  if(last.ev)for(const [id,v] of last.ev)await writeEv(id,v,false);
+});
+$('clr').addEventListener('click',()=>open('dlgClr'));
+$('no').addEventListener('click',()=>close('dlgClr'));
+$('yes').addEventListener('click',async()=>{
+  close('dlgClr');const list=Object.entries(pts);if(!list.length)return;
+  hist.push({pt:list});setMsg('Zerando…');await bulkPts(list.map(([k])=>[k,0]));
+});
+
+/* ---------- time de editores (só o dono) ---------- */
+async function listMembers(){
+  const out=[];
+  for(let off=0;off<1000;off+=100){
+    const r=await teams.listMemberships({teamId:CONFIG.TEAM_ID,queries:[Appwrite.Query.limit(100),Appwrite.Query.offset(off)]});
+    out.push(...(r.memberships||[]));if((r.memberships||[]).length<100)break;
+  }
+  return out;
+}
+async function renderMembers(){
+  $('mem').innerHTML='<li class="t">Carregando…</li>';
+  try{
+    const m=(await listMembers()).sort((a,b)=>((b.roles||[]).includes('owner')-(a.roles||[]).includes('owner'))||String(a.userName||a.userEmail).localeCompare(String(b.userName||b.userEmail)));
+    $('mem').innerHTML=m.length?m.map(x=>{
+      const own=(x.roles||[]).includes('owner'),self=me&&x.userId===me.$id;
+      const tag=own?'<span class="tag">Dono</span>':!x.confirm?'<span class="tag">Convite pendente</span>':'<span class="tag">Editor</span>';
+      const rm=!self&&!own?`<button type="button" class="rm" data-id="${esc(x.$id)}" data-n="${esc(x.userName||x.userEmail||'')}">Remover</button>`:'';
+      return `<li><span class="t">${esc(x.userName||x.userEmail||'Sem nome')}${self?' (você)':''}<small>${esc(x.userEmail||'')}</small></span>${tag}${rm}</li>`;
+    }).join(''):'<li class="t">Nenhum editor ainda.</li>';
+  }catch(e){$('mem').innerHTML='<li class="t">Não foi possível carregar a lista de editores.</li>';console.warn(e)}
+}
+$('bTeam').addEventListener('click',()=>{if(!isOwner)return;$('invErr').textContent='';$('invOk').textContent='';open('dlgTeam');renderMembers()});
+$('teamX').addEventListener('click',()=>close('dlgTeam'));
+$('mem').addEventListener('click',async e=>{
+  const b=e.target.closest('.rm');if(!b||!isOwner)return;
+  if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='Confirmar remoção';setTimeout(()=>{if(b.isConnected){b.dataset.c='';b.textContent='Remover'}},4000);return}
+  b.disabled=true;
+  try{await teams.deleteMembership({teamId:CONFIG.TEAM_ID,membershipId:b.dataset.id});$('invOk').textContent=`${b.dataset.n} não é mais editor.`;renderMembers()}
+  catch(err){$('invErr').textContent='Não foi possível remover: '+((err&&err.message)||'erro');b.disabled=false}
+});
+$('fInv').addEventListener('submit',async e=>{
+  e.preventDefault();if(!isOwner)return;
+  const email=$('invE').value.trim(),name=$('invN').value.trim();$('invErr').textContent='';$('invOk').textContent='';
+  $('invGo').disabled=true;
+  try{
+    await teams.createMembership({teamId:CONFIG.TEAM_ID,roles:['editor'],email,name:name||undefined,url:location.origin+location.pathname});
+    $('invOk').textContent=`Convite enviado para ${email}. A pessoa precisa abrir o link do e-mail para virar editora.`;
+    $('invE').value='';$('invN').value='';renderMembers();
+  }catch(err){
+    const c=err&&err.code;
+    $('invErr').textContent=c===409?'Essa pessoa já está no time ou já tem convite.':c===401?'Só o dono do time pode convidar editores.':c===400&&/url/i.test(err.message||'')?'Endereço da página não autorizado — cadastre o domínio do GitHub Pages em Platforms no Appwrite.':'Não foi possível convidar: '+((err&&err.message)||'erro');
+  }finally{$('invGo').disabled=false}
+});
+async function acceptInvite(){
+  const u=new URLSearchParams(location.search),membershipId=u.get('membershipId'),userId=u.get('userId'),secret=u.get('secret'),teamId=u.get('teamId')||CONFIG.TEAM_ID;
+  if(!membershipId||!userId||!secret)return;
+  history.replaceState(null,'',location.pathname+location.hash);
+  try{await teams.updateMembershipStatus({teamId,membershipId,userId,secret});setMsg('Convite aceito — agora você é editor')}
+  catch(e){setMsg(e&&e.code===401?'Este convite já foi usado ou expirou. Peça um novo ao responsável.':'Não foi possível aceitar o convite agora.');console.warn(e);return}
+  try{const u2=await account.get();if(!u2.passwordUpdate){open('dlgPw');setTimeout(()=>$('pwN').focus(),30)}}catch(e){}
+}
+$('pwX').addEventListener('click',()=>close('dlgPw'));
+$('fPw').addEventListener('submit',async e=>{
+  e.preventDefault();$('pwErr').textContent='';
+  try{await account.updatePassword({password:$('pwN').value});$('pwN').value='';close('dlgPw');setMsg('Senha salva')}
+  catch(err){$('pwErr').textContent='Não foi possível salvar a senha: '+((err&&err.message)||'erro')}
+});
+
+/* ---------- PDF igual à tela ---------- */
+const LIBS={pdf:'https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js',img:'https://cdn.jsdelivr.net/npm/html-to-image@1.11.13/dist/html-to-image.js'};
+const loadScript=src=>new Promise((res,rej)=>{const x=document.createElement('script');x.src=src;x.onload=res;x.onerror=()=>rej(new Error('Falha ao carregar '+src));document.head.appendChild(x)});
+const frame=()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+let pdfBusy=false;
+async function makePdf(){
+  if(pdfBusy)return;pdfBusy=true;const btn=$('bPdf');btn.disabled=true;
+  const root=document.documentElement,prevTheme=root.getAttribute('data-theme');
+  try{
+    setMsg('Gerando PDF…');
+    if(!window.PDFLib)await loadScript(LIBS.pdf);
+    if(!window.htmlToImage)await loadScript(LIBS.img);
+    if(document.activeElement)document.activeElement.blur();
+    root.setAttribute('data-theme','light');document.body.classList.add('pdf');
+    if(document.fonts&&document.fonts.ready)await document.fonts.ready;
+    await frame();
+    const head=document.querySelector('header .wrap'),legend=document.querySelector('.legend'),months=[...document.querySelectorAll('.m')];
+    let fontEmbedCSS;try{fontEmbedCSS=await htmlToImage.getFontEmbedCSS(head)}catch(e){fontEmbedCSS=''}
+    const shot=async el=>{
+      const o={pixelRatio:2,backgroundColor:'#ffffff',quality:.95,fontEmbedCSS,style:{margin:'0'}};
+      let url;try{url=await htmlToImage.toJpeg(el,o)}catch(e){url=await htmlToImage.toJpeg(el,{...o,skipFonts:true,fontEmbedCSS:undefined})}
+      return {url,w:el.offsetWidth,h:el.offsetHeight};
+    };
+    const imgs={head:await shot(head),legend:await shot(legend),months:[]};
+    for(let i=0;i<months.length;i++){setMsg(`Gerando PDF… ${MESES[i]}`);imgs.months.push(await shot(months[i]))}
+    root.removeAttribute('data-theme');if(prevTheme)root.setAttribute('data-theme',prevTheme);document.body.classList.remove('pdf');
+    const {PDFDocument,StandardFonts,rgb}=PDFLib;
+    const doc=await PDFDocument.create();doc.setTitle('Calendário acadêmico de pontos 2027');doc.setLanguage('pt-BR');
+    const font=await doc.embedFont(StandardFonts.Helvetica);
+    const W=841.89,H=595.28,M=24,GAP=12,COLS=3,FOOT=18,colW=(W-2*M-(COLS-1)*GAP)/COLS;
+    const pages=[];let page=null,y=0;
+    const newPage=()=>{page=doc.addPage([W,H]);pages.push(page);y=H-M};
+    const fullH=H-2*M-FOOT,avail=()=>y-M-FOOT;
+    const put=async(img,x,w,h)=>{const j=await doc.embedJpg(img.url);page.drawImage(j,{x,y:y-h,width:w,height:h})};
+    newPage();
+    for(const im of [imgs.head,imgs.legend]){
+      const w=Math.min(W-2*M,im.w*0.75),h=w*im.h/im.w;await put(im,M,w,h);y-=h+(im===imgs.head?4:GAP+4);
+    }
+    for(let i=0;i<imgs.months.length;i+=COLS){
+      const row=imgs.months.slice(i,i+COLS),rowH=Math.max(...row.map(m=>colW*m.h/m.w));
+      let maxH=Math.min(rowH,fullH);
+      if(maxH>avail()){if(avail()>=fullH*0.6)maxH=avail();else{newPage();maxH=Math.min(rowH,fullH)}}
+      const f=maxH/rowH;
+      for(let c=0;c<row.length;c++){const m=row[c],w=colW*f,h=w*m.h/m.w;await put(m,M+c*(colW+GAP)+(colW-w)/2,w,h)}
+      y-=maxH+GAP;
+    }
+    const stamp=`Gerado em ${new Date().toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})}${me?' por '+myName():''}`;
+    pages.forEach((pg,i)=>{
+      pg.drawText(stamp,{x:M,y:M-8,size:8,font,color:rgb(.42,.42,.44)});
+      const t=`Página ${i+1} de ${pages.length}`;pg.drawText(t,{x:W-M-font.widthOfTextAtSize(t,8),y:M-8,size:8,font,color:rgb(.42,.42,.44)});
+    });
+    const bytes=await doc.save();
+    save(`calendario-2027-${today()}.pdf`,bytes,'application/pdf');
+  }catch(e){
+    console.warn(e);
+    root.removeAttribute('data-theme');if(prevTheme)root.setAttribute('data-theme',prevTheme);document.body.classList.remove('pdf');
+    setMsg('Não deu para gerar o PDF direto — na janela de impressão, escolha "Salvar como PDF"');
+    setTimeout(()=>window.print(),300);
+  }finally{pdfBusy=false;btn.disabled=false}
+}
+$('bPdf').addEventListener('click',makePdf);
+
+/* ---------- downloads ---------- */
+const q=s=>'"'+String(s==null?'':s).replace(/"/g,'""')+'"';
+const br=s=>`${s.slice(3)}/${s.slice(0,2)}/${Y}`;
+const today=()=>{const d=new Date();return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`};
+function save(filename,data,type){
+  const url=URL.createObjectURL(new Blob([data],{type}));
+  const a=document.createElement('a');a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),4000);setMsg('Arquivo baixado: '+filename);
+}
+$('bDl').addEventListener('click',()=>open('dlgDl'));
+$('dlX').addEventListener('click',()=>close('dlgDl'));
+$('dEv').addEventListener('click',()=>{
+  const rows=ALL.map(ev=>[br(ev.s),ev.e?br(ev.e):'',ev.t,CATN[ev.c]||'Sem cor',ev.at?fmtAt(ev.at):'',ev.by].map(q).join(';'));
+  save(`calendario-2027-eventos-${today()}.csv`,'﻿'+['Início','Fim','Evento','Categoria','Última alteração','Alterado por'].map(q).join(';')+'\r\n'+rows.join('\r\n'),'text/csv;charset=utf-8');
+});
+$('dPt').addEventListener('click',()=>{
+  const ks=[...new Set([...Object.keys(pts),...Object.keys(DAY)])].sort();
+  const rows=ks.map(k=>{const d=new Date(Y,+k.slice(5,7)-1,+k.slice(8));return [`${k.slice(8)}/${k.slice(5,7)}/${Y}`,DIAS[d.getDay()],pts[k]||0,DAY[k]?DAY[k].t.join(' | '):''].map(q).join(';')});
+  save(`calendario-2027-pontos-${today()}.csv`,'﻿'+['Data','Dia da semana','Pontos','Eventos do dia'].map(q).join(';')+'\r\n'+rows.join('\r\n'),'text/csv;charset=utf-8');
+});
+$('dJs').addEventListener('click',()=>{
+  save(`calendario-2027-backup-${today()}.json`,JSON.stringify({exportadoEm:new Date().toISOString(),ano:Y,eventos:ALL,pontos:pts},null,2),'application/json');
+});
+$('impGo').addEventListener('click',async()=>{
+  if(!canWrite)return deny();
+  let src;try{const d=JSON.parse($('imp').value);src=d&&d.pontos?d.pontos:d}catch(e){$('impGo').textContent='Texto inválido';setTimeout(()=>$('impGo').textContent='Importar pontos',1800);return}
+  const list=[];for(const [k,v] of Object.entries(src||{})){if(/^2027-\d\d-\d\d$/.test(k)&&Number.isFinite(+v)&&+v>0&&(pts[k]||0)!==Math.round(+v))list.push([k,Math.min(9999,Math.round(+v))])}
+  if(!list.length){setMsg('Nenhum ponto novo para importar');return}
+  hist.push({pt:list.map(([k])=>[k,pts[k]||0])});close('dlgDl');$('imp').value='';
+  setMsg(`Importando ${list.length} dias…`);await bulkPts(list);setMsg(`${list.length} dias importados`);
+});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){close('dlgDl');close('dlgClr');close('dlgEv');close('dlgIn');close('dlgTeam');close('dlgPw')}
+  if((e.ctrlKey||e.metaKey)&&e.key==='z'&&!['TEXTAREA','INPUT'].includes(e.target.tagName)&&canWrite){e.preventDefault();$('undo').click()}
+});
+
+/* ---------- início ---------- */
+rebuildDays();build();
+(async()=>{
+  if(typeof Appwrite==='undefined'){status('err','Não foi possível carregar o Appwrite — verifique a internet');return}
+  if(!CONFIG.PROJECT_ID||CONFIG.PROJECT_ID.startsWith('COLE_')){status('err','Configure o PROJECT_ID no início do arquivo HTML');return}
+  client=new Appwrite.Client().setEndpoint(CONFIG.ENDPOINT).setProject(CONFIG.PROJECT_ID);
+  account=new Appwrite.Account(client);tdb=new Appwrite.TablesDB(client);teams=new Appwrite.Teams(client);
+  await acceptInvite();await whoAmI();await connect();
+})();
+async function connect(){
+  try{await loadAll();lastLoad=Date.now();ready=true;applyRole();if(!rtOk)subscribe()}
+  catch(e){
+    const c=e&&e.code;
+    if(c===401&&!me)status('ro','Entre com sua conta para ver o calendário');
+    else if(c===404)status('err','Banco ou tabelas não encontrados — confira DATABASE_ID, TABLE_EVENTOS e TABLE_PONTOS no início do arquivo');
+    else status('err','Não foi possível conectar ao Appwrite — confira o ENDPOINT, o PROJECT_ID e a plataforma Web cadastrada');
+    console.warn(e);
+  }
+}
+}
+</script>
+</body>
+</html>
