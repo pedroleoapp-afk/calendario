@@ -15,6 +15,24 @@
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1013);--ink:light-dark(#17171a,#ecebe6);--mute:light-dark(#6b6a70,#9a99a0);--line:light-dark(#e6e5e1,#26272c);--card:light-dark(#fafaf8,#16171b);--dot:light-dark(#2a3cff,#7d8bff);--hol:light-dark(#e4361b,#ff6b4f);--soft:light-dark(#eef0ff,#1d2140);--fer:light-dark(#2b2b2e,#e4e3de);--jor:#f2b705;--rec:#7b4fc9;--ini:#14a06a;--cli:#f57c00;--pla:light-dark(#111111,#f1f1f1);--fin:#1565d8;--mat:#21a83a;--cha:#a21caf}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+.wd{border:1px solid var(--line);border-radius:10px;margin:12px 0 0;padding:8px 12px 10px}
+.wd legend{font-size:13px;color:var(--mute);padding:0 4px}
+.chips{display:grid;gap:4px;margin-top:8px}.c7{grid-template-columns:repeat(7,minmax(0,1fr))}.c6{grid-template-columns:repeat(6,minmax(0,1fr))}
+.box .chips label{margin:0;color:var(--ink);font-size:14px;position:relative}
+.chips input{position:absolute;opacity:0;width:1px;height:1px}
+.chips span{display:grid;place-items:center;min-height:40px;border:1px solid var(--line);border-radius:8px;cursor:pointer;user-select:none}
+.chips input:checked+span{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}
+.chips input:focus-visible+span{outline:2px solid var(--dot);outline-offset:1px}
+.wdq{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.wdq button{min-height:36px;font-size:14px;padding:0 12px}
+.nrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px;font-size:15px}
+.box .nrow label{margin:0;font-size:15px;color:var(--ink)}
+.box .nrow input{width:90px;min-height:44px;font:16px "Instrument Sans",sans-serif;border:1px solid var(--line);border-radius:10px;padding:0 10px;background:var(--card);color:var(--ink)}
+.wdh2{margin:12px 0 0;font-size:14px}.wdh2 span{color:var(--mute);font-size:13px}
+.wdh{margin:8px 0 0;font-size:13px;color:var(--mute);min-height:1em}
+.ev small{display:block;color:var(--mute);font-size:13px}
+.hr{font-weight:600;color:var(--dot);white-space:nowrap;font-variant-numeric:tabular-nums;margin-right:6px}
+@media(max-width:600px){.c6{grid-template-columns:repeat(4,minmax(0,1fr))}}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
 .band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
 .wrap{max-width:1240px;margin:0 auto}
@@ -78,7 +96,7 @@ body.ro .ed-only{display:none!important}
 .evd li.on{border-color:var(--dot);background:var(--soft)}
 .evd .empty{border-style:dashed;color:var(--mute);padding:10px 12px}
 .box label{display:block;font-size:13px;color:var(--mute);margin:8px 0 4px}
-.box input[type=text],.box input[type=date],.box select{width:100%;min-height:44px;font:16px "Instrument Sans",sans-serif;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--card);color:var(--ink)}
+.box input[type=text],.box input[type=date],.box input[type=time],.box select{width:100%;min-height:44px;font:16px "Instrument Sans",sans-serif;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--card);color:var(--ink)}
 .box input:focus-visible,.box select:focus-visible{outline:2px solid var(--dot);outline-offset:1px}
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
 .dots{display:flex;flex-wrap:wrap;justify-content:center;gap:2px;max-width:30px}
@@ -254,7 +272,29 @@ body.pdf .m,body.pdf header .wrap,body.pdf .legend{background:#fff}
         <div><label for="evC">Cor</label>
           <select id="evC"><option value="">Sem cor</option><option value="fer">Feriado</option><option value="jor">Jornada Acadêmica</option><option value="rec">RecuperAí</option><option value="ini">Início da disciplina</option><optgroup label="Bolinha colorida"><option value="cli">Clima (laranja)</option><option value="pla">Planejamento (preto)</option><option value="fin">Financeiro (azul)</option><option value="mat">Matrícula (verde)</option><option value="cha">Chat (roxo)</option></optgroup></select></div>
         <div><label for="evE">Até o dia (opcional)</label><input id="evE" type="date"></div>
+        <div><label for="evH">Horário (opcional)</label><input id="evH" type="time"></div>
+        <div><label for="evH2">Até as (opcional)</label><input id="evH2" type="time"></div>
       </div>
+      <fieldset class="wd">
+        <legend>Repetir</legend>
+        <select id="evR" aria-label="Tipo de repetição">
+          <option value="">Não repete (dia único ou período corrido)</option>
+          <option value="w">Em dias da semana (ex.: toda quinta)</option>
+          <option value="n">A cada X dias (ex.: de 10 em 10)</option>
+          <option value="m">Uma vez por mês (mesmo dia do mês)</option>
+        </select>
+        <div id="rW" hidden>
+          <div class="chips c7" id="evW"><label><input type="checkbox" value="0"><span>Dom</span></label><label><input type="checkbox" value="1"><span>Seg</span></label><label><input type="checkbox" value="2"><span>Ter</span></label><label><input type="checkbox" value="3"><span>Qua</span></label><label><input type="checkbox" value="4"><span>Qui</span></label><label><input type="checkbox" value="5"><span>Sex</span></label><label><input type="checkbox" value="6"><span>Sáb</span></label></div>
+          <div class="wdq"><button type="button" id="wUteis">Dias úteis</button></div>
+        </div>
+        <div id="rN" hidden class="nrow"><label for="evN">A cada</label><input id="evN" type="number" min="2" max="180" value="10" inputmode="numeric"><span>dias, contando a partir da data</span></div>
+        <div id="rM" hidden>
+          <p class="wdh2">Em quais meses? <span>(nenhum marcado = só no período de "Data" até "Até o dia")</span></p>
+          <div class="chips c6" id="evMs"><label><input type="checkbox" value="0"><span>Jan</span></label><label><input type="checkbox" value="1"><span>Fev</span></label><label><input type="checkbox" value="2"><span>Mar</span></label><label><input type="checkbox" value="3"><span>Abr</span></label><label><input type="checkbox" value="4"><span>Mai</span></label><label><input type="checkbox" value="5"><span>Jun</span></label><label><input type="checkbox" value="6"><span>Jul</span></label><label><input type="checkbox" value="7"><span>Ago</span></label><label><input type="checkbox" value="8"><span>Set</span></label><label><input type="checkbox" value="9"><span>Out</span></label><label><input type="checkbox" value="10"><span>Nov</span></label><label><input type="checkbox" value="11"><span>Dez</span></label></div>
+          <div class="wdq"><button type="button" id="mTodos">Todos os meses</button><button type="button" id="mLimpa">Nenhum</button></div>
+        </div>
+        <p class="wdh" id="evHint"></p>
+      </fieldset>
       <div class="row">
         <button type="button" id="evCancel" hidden>Cancelar edição</button>
         <button type="submit" class="pri" id="evGo">Adicionar</button>
@@ -324,18 +364,62 @@ function applyRole(){
   $('seedBox').hidden=!(canWrite&&ready&&!Object.keys(EVS).length);
 }
 const okEv=v=>v&&typeof v.t==='string'&&/^\d\d-\d\d$/.test(v.s)&&(!v.e||/^\d\d-\d\d$/.test(v.e));
-const covers=(ev,k)=>`${Y}-${ev.s}`<=k&&k<=`${Y}-${ev.e||ev.s}`;
-const fromRow=r=>okEv(r)?{s:r.s,e:r.e||'',t:String(r.t).slice(0,120),c:ALLC.includes(r.c)?r.c:'',by:typeof r.by==='string'?r.by:'',at:typeof r.at==='string'?r.at:''}:null;
+const isT=x=>typeof x==='string'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(x);
+const cleanH=(h,h2)=>isT(h)?(isT(h2)&&h2>h?{h,h2}:{h}):{};
+const timeTxt=ev=>ev.h?(ev.h2?`${ev.h}–${ev.h2}`:ev.h):'';
+const cleanR=r=>{
+  if(!r||!['w','n','m'].includes(r.t))return {};
+  const ints=(a,mx)=>[...new Set((Array.isArray(a)?a:[]).map(Number).filter(n=>Number.isInteger(n)&&n>=0&&n<=mx))].sort((a,b)=>a-b);
+  const o={t:r.t,ms:ints(r.ms,11)};
+  if(r.t==='w'){o.w=ints(r.w,6);if(!o.w.length)return {}}
+  if(r.t==='n'){o.n=Math.max(2,Math.min(180,Math.round(+r.n)||0));if(!o.n)return {}}
+  return {r:o};
+};
+const parseR=x=>{if(!x)return {};try{return cleanR(typeof x==='string'?JSON.parse(x):x)}catch(e){return {}}};
+const fromRow=r=>okEv(r)?{s:r.s,e:r.e||'',t:String(r.t).slice(0,120),c:ALLC.includes(r.c)?r.c:'',...parseR(r.r),...cleanH(r.h,r.h2),by:typeof r.by==='string'?r.by:'',at:typeof r.at==='string'?r.at:''}:null;
+const MSN=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+const WDP=['domingos','segundas','terças','quartas','quintas','sextas','sábados'];
+const WDS=['dom','seg','ter','qua','qui','sex','sáb'];
+const lst=a=>a.length>1?a.slice(0,-1).join(', ')+' e '+a[a.length-1]:a[0]||'';
+const dK=d=>`${Y}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const kD=k=>new Date(Y,+k.slice(5,7)-1,+k.slice(8));
+const DAYMS=864e5;
+const defEnd=(r,s)=>r.t==='w'?(()=>{const m=+s.slice(0,2);return `${pad(m)}-${pad(new Date(Y,m,0).getDate())}`})():'12-31';
+function occ(ev){
+  const out=[];const r=ev.r;
+  if(!r){for(let d=kD(`${Y}-${ev.s}`),b=kD(`${Y}-${ev.e||ev.s}`);d<=b;d.setDate(d.getDate()+1))out.push(dK(d));return out}
+  const ms=r.ms&&r.ms.length?r.ms:null;
+  const a0=kD(`${Y}-${ev.s}`);
+  const lo=ms?new Date(Y,0,1):a0, hi=ms?new Date(Y,11,31):kD(`${Y}-${ev.e||defEnd(r,ev.s)}`);
+  for(let d=new Date(lo);d<=hi;d.setDate(d.getDate()+1)){
+    if(ms&&!ms.includes(d.getMonth()))continue;
+    if(r.t==='w'&&!r.w.includes(d.getDay()))continue;
+    if(r.t==='n'){const df=Math.round((d-a0)/DAYMS);if(((df%r.n)+r.n)%r.n)continue}
+    if(r.t==='m'){const dim=new Date(Y,d.getMonth()+1,0).getDate();if(d.getDate()!==Math.min(a0.getDate(),dim))continue}
+    out.push(dK(d));
+  }
+  return out;
+}
+const OCC=new Map();
+const covers=(ev,k)=>(OCC.get(ev)||new Set(occ(ev))).has(k);
+function repTxt(ev){
+  const r=ev.r;if(!r)return '';
+  const ms=r.ms&&r.ms.length?r.ms:null;
+  const per=ms?(ms.length===12?'todos os meses':'em '+lst(ms.map(i=>MSN[i]))):`de ${+ev.s.slice(3)}/${ev.s.slice(0,2)} a ${+(ev.e||defEnd(r,ev.s)).slice(3)}/${(ev.e||defEnd(r,ev.s)).slice(0,2)}`;
+  if(r.t==='w')return `${[0,6].includes(r.w[0])?'Aos':'Às'} ${lst(r.w.map(i=>WDP[i]))}, ${per}`;
+  if(r.t==='n')return `A cada ${r.n} dias a partir de ${+ev.s.slice(3)}/${ev.s.slice(0,2)}, ${per}`;
+  return `Uma vez por mês, dia ${+ev.s.slice(3)}, ${per}`;
+}
+function repShort(ev){const r=ev.r;return r.t==='w'?lst(r.w.map(i=>WDS[i])):r.t==='n'?`${r.n} em ${r.n}`:`dia ${+ev.s.slice(3)}`}
 
 function rebuildDays(){
   ALL=Object.entries(EVS).map(([id,v])=>({id,...v})).sort((a,b)=>a.s<b.s?-1:a.s>b.s?1:(a.e||a.s)<(b.e||b.s)?-1:(a.e||a.s)>(b.e||b.s)?1:0);
-  DAY={};
+  DAY={};OCC.clear();
   for(const ev of ALL){
-    const a=new Date(Y,+ev.s.slice(0,2)-1,+ev.s.slice(3)),b=ev.e?new Date(Y,+ev.e.slice(0,2)-1,+ev.e.slice(3)):a;
-    for(let d=new Date(a);d<=b;d.setDate(d.getDate()+1)){
-      const k=`${Y}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+    const ks=occ(ev);OCC.set(ev,new Set(ks));
+    for(const k of ks){
       const o=DAY[k]||(DAY[k]={t:[],c:'',dots:[],plain:false});
-      o.t.push(ev.t);
+      o.t.push(ev.h?`${timeTxt(ev)} ${ev.t}`:ev.t);
       if(PRI.includes(ev.c)){if(!o.c||PRI.indexOf(ev.c)<PRI.indexOf(o.c))o.c=ev.c}
       else if(DOTC.includes(ev.c)){if(!o.dots.includes(ev.c))o.dots.push(ev.c)}
       else o.plain=true;
@@ -343,9 +427,14 @@ function rebuildDays(){
   }
 }
 function evList(m){
-  const mm=pad(m+1),items=ALL.filter(x=>x.s.slice(0,2)===mm);
+  const mm=pad(m+1);
+  const items=ALL.filter(x=>x.r?[...OCC.get(x)].some(k=>k.slice(5,7)===mm):x.s.slice(0,2)===mm);
   if(!items.length)return '';
-  return `<ul class="ev">${items.map(ev=>`<li tabindex="0" role="button" data-id="${esc(ev.id)}" data-s="${esc(ev.s)}"><b>${ev.c?`<span class="sw s-${ev.c}"></span>`:''}${+ev.s.slice(3)}${ev.e?' a '+(+ev.e.slice(3)):''}</b><span>${esc(ev.t)}</span></li>`).join('')}</ul>`;
+  return `<ul class="ev">${items.map(ev=>{
+    const first=ev.r?[...OCC.get(ev)].find(k=>k.slice(5,7)===mm).slice(5):ev.s;
+    const lab=ev.r?repShort(ev):`${+ev.s.slice(3)}${ev.e?' a '+(+ev.e.slice(3)):''}`;
+    return `<li tabindex="0" role="button" data-id="${esc(ev.id)}" data-s="${esc(first)}"><b>${ev.c?`<span class="sw s-${ev.c}"></span>`:''}${esc(lab)}</b><span>${ev.h?`<span class="hr">${esc(timeTxt(ev))}</span>`:''}${esc(ev.t)}${ev.r?`<small>${esc(repTxt(ev))}</small>`:''}</span></li>`;
+  }).join('')}</ul>`;
 }
 function cellInner(k,d){
   const n=pts[k]||0;let mark='';
@@ -416,6 +505,7 @@ function fail(e){
   const c=e&&e.code;
   if(c===401||c===403){canWrite=false;applyRole();setMsg(me?'Sem permissão para editar — peça para ser incluído no time de editores':'Entre com sua conta para editar')}
   else if(c===404)setMsg('Tabela não encontrada — confira o DATABASE_ID e os nomes das tabelas');
+  else if(c===400&&/attribute|column|structure/i.test((e&&e.message)||''))setMsg('Faltam colunas na tabela Eventos: crie h, h2 e r (tipo Text) no Appwrite');
   else setMsg('Não foi possível salvar agora. Tente de novo em instantes.');
   console.warn(e);
 }
@@ -453,7 +543,7 @@ async function writeEv(id,data,record=true){
   if(record)hist.push({ev:[[id,old]]});
   if(data)EVS[id]=data;else delete EVS[id];
   afterEv();setMsg('Salvando…');
-  try{await retry(()=>data?putRow(T_EV,id,{s:data.s,e:data.e,t:data.t,c:data.c,by:data.by,at:data.at}):delRow(T_EV,id));setMsg(data?'Evento salvo':'Evento excluído — use Desfazer se precisar')}
+  try{await retry(()=>data?putRow(T_EV,id,{s:data.s,e:data.e,t:data.t,c:data.c,h:data.h||'',h2:data.h2||'',r:data.r?JSON.stringify(data.r):'',by:data.by,at:data.at}):delRow(T_EV,id));setMsg(data?'Evento salvo':'Evento excluído — use Desfazer se precisar')}
   catch(e){if(old)EVS[id]=old;else delete EVS[id];if(record)hist.pop();afterEv();fail(e)}
 }
 function afterEv(){rebuildDays();build();if($('dlgEv').classList.contains('on'))renderEvd();applyRole()}
@@ -559,8 +649,8 @@ let evDay=null,editId=null;
 function renderEvd(){
   const list=ALL.filter(ev=>covers(ev,evDay));
   $('evd').innerHTML=list.length?list.map(ev=>{
-    const per=ev.e?`${+ev.s.slice(3)}/${ev.s.slice(0,2)} a ${+ev.e.slice(3)}/${ev.e.slice(0,2)}`:'';
-    const info=[CATN[ev.c]||'Sem cor',per].filter(Boolean).join(' · ');
+    const per=ev.r?repTxt(ev)+' · excluir remove todas as repetições':ev.e?`${+ev.s.slice(3)}/${ev.s.slice(0,2)} a ${+ev.e.slice(3)}/${ev.e.slice(0,2)} · vale para o período todo`:'';
+    const info=[timeTxt(ev),CATN[ev.c]||'Sem cor',per].filter(Boolean).join(' · ');
     const by=ev.at?`<small>Alterado${ev.by?' por '+esc(ev.by):''} em ${esc(fmtAt(ev.at))}</small>`:'';
     const btns=canWrite?`<button type="button" class="edt" data-id="${esc(ev.id)}" aria-label="Editar ${esc(ev.t)}">Editar</button><button type="button" class="del" data-id="${esc(ev.id)}" aria-label="Excluir ${esc(ev.t)}">Excluir</button>`:'';
     return `<li class="${ev.id===editId?'on':''}">${ev.c?`<span class="sw s-${ev.c}"></span>`:'<span class="sw"></span>'}<span class="t">${esc(ev.t)}<small>${esc(info)}</small>${by}</span>${btns}</li>`;
@@ -568,7 +658,9 @@ function renderEvd(){
 }
 function resetForm(){
   editId=null;$('evT').value='';$('evE').value='';$('evC').value='';$('evS').value=evDay;$('evE').min=evDay;$('evE').max=`${Y}-12-31`;
+  $('evH').value='';$('evH2').value='';
   $('evLbl').textContent='Novo evento';$('evGo').textContent='Adicionar';$('evCancel').hidden=true;
+  setR(null);
 }
 function openEv(k){
   evDay=k;$('te').textContent=`Eventos de ${+k.slice(8)} de ${MESES[+k.slice(5,7)-1]}`;
@@ -577,10 +669,35 @@ function openEv(k){
 function startEdit(id){
   const ev=ALL.find(x=>x.id===id);if(!ev)return;editId=id;
   $('evT').value=ev.t;$('evC').value=ev.c||'';$('evS').value=`${Y}-${ev.s}`;$('evE').min=`${Y}-${ev.s}`;$('evE').value=ev.e?`${Y}-${ev.e}`:'';
+  $('evH').value=ev.h||'';$('evH2').value=ev.h2||'';
   $('evLbl').textContent='Editando evento';$('evGo').textContent='Salvar alteração';$('evCancel').hidden=false;
+  setR(ev.r||null);
   renderEvd();$('evT').focus();$('evT').select();
 }
-$('evS').addEventListener('change',()=>{const s=$('evS').value;if(s){$('evE').min=s;if($('evE').value&&$('evE').value<=s)$('evE').value=''}});
+const chk=id=>[...document.querySelectorAll(`#${id} input:checked`)].map(i=>+i.value);
+const setChk=(id,a)=>document.querySelectorAll(`#${id} input`).forEach(i=>i.checked=a.includes(+i.value));
+function setR(r){$('evR').value=r?r.t:'';setChk('evW',r&&r.w||[]);setChk('evMs',r&&r.ms||[]);$('evN').value=r&&r.n||10;showR()}
+function showR(){const t=$('evR').value;$('rW').hidden=t!=='w';$('rN').hidden=t!=='n';$('rM').hidden=!t;hint()}
+function readR(){const t=$('evR').value;if(!t)return null;return cleanR({t,w:chk('evW'),n:+$('evN').value,ms:chk('evMs')}).r||'bad'}
+function draft(){
+  let s=$('evS').value;if(!s||!s.startsWith(Y+'-'))s=evDay;
+  let e=$('evE').value;if(!e||e<=s||!e.startsWith(Y+'-'))e='';
+  return {s:s.slice(5),e:e?e.slice(5):'',r:readR()};
+}
+function hint(){
+  const d=draft();
+  if(!d.r){$('evHint').textContent=d.e?'O evento aparece em todos os dias do período.':'';return}
+  if(d.r==='bad'){$('evHint').textContent=$('evR').value==='w'?'Escolha pelo menos um dia da semana.':'Informe de quantos em quantos dias (mínimo 2).';return}
+  const ev={s:d.s,e:d.e,r:d.r},n=occ(ev).length;
+  $('evHint').textContent=`${repTxt(ev)} → ${n} dia${n===1?'':'s'} no calendário.${!d.e&&!(d.r.ms&&d.r.ms.length)?(d.r.t==='w'?' Sem "Até o dia", vai até o fim do mês.':' Sem "Até o dia", vai até o fim do ano.'):''}`;
+}
+$('evS').addEventListener('change',()=>{const s=$('evS').value;if(s){$('evE').min=s;if($('evE').value&&$('evE').value<=s)$('evE').value=''}hint()});
+['evE','evN'].forEach(id=>$(id).addEventListener('input',hint));
+$('evR').addEventListener('change',showR);
+['evW','evMs'].forEach(id=>$(id).addEventListener('change',hint));
+$('wUteis').addEventListener('click',()=>{setChk('evW',[1,2,3,4,5]);hint()});
+$('mTodos').addEventListener('click',()=>{setChk('evMs',[0,1,2,3,4,5,6,7,8,9,10,11]);hint()});
+$('mLimpa').addEventListener('click',()=>{setChk('evMs',[]);hint()});
 $('evCancel').addEventListener('click',()=>{resetForm();renderEvd()});
 $('evd').addEventListener('click',e=>{
   const ed=e.target.closest('.edt');if(ed){startEdit(ed.dataset.id);return}
@@ -590,12 +707,16 @@ $('evd').addEventListener('click',e=>{
 $('fEv').addEventListener('submit',e=>{
   e.preventDefault();if(!canWrite)return deny();
   const t=$('evT').value.trim();if(!t){$('evT').focus();return}
-  let s=$('evS').value;if(!s||!s.startsWith(Y+'-'))s=evDay;
-  let en=$('evE').value;if(!en||en<=s||!en.startsWith(Y+'-'))en='';
+  const d=draft();if(d.r==='bad'){hint();return}
   const c=ALLC.includes($('evC').value)?$('evC').value:'';
-  const data={s:s.slice(5),e:en?en.slice(5):'',t:t.slice(0,120),c,by:myName(),at:new Date().toISOString()};
+  const h=$('evH').value,h2=$('evH2').value;
+  if(h2&&!h){$('evHint').textContent='Preencha o horário de início ou apague o "Até as".';$('evH').focus();return}
+  if(h&&h2&&h2<=h){$('evHint').textContent='O "Até as" precisa ser depois do horário de início.';$('evH2').focus();return}
+  const data={s:d.s,e:d.e,t:t.slice(0,120),c,...(d.r?{r:d.r}:{}),...cleanH(h,h2),by:myName(),at:new Date().toISOString()};
+  if(d.r&&!occ(data).length){$('evHint').textContent='Essa repetição não cai em nenhum dia. Confira as datas e os meses.';return}
   const id=editId||('u'+Date.now().toString(36)+Math.random().toString(36).slice(2,6));
   resetForm();writeEv(id,data);$('evT').focus();
+  if(data.r)setTimeout(()=>setMsg(`Evento salvo em ${occ(data).length} dias`),600);
 });
 $('evX').addEventListener('click',()=>close('dlgEv'));
 
@@ -755,8 +876,8 @@ function save(filename,data,type){
 $('bDl').addEventListener('click',()=>open('dlgDl'));
 $('dlX').addEventListener('click',()=>close('dlgDl'));
 $('dEv').addEventListener('click',()=>{
-  const rows=ALL.map(ev=>[br(ev.s),ev.e?br(ev.e):'',ev.t,CATN[ev.c]||'Sem cor',ev.at?fmtAt(ev.at):'',ev.by].map(q).join(';'));
-  save(`calendario-2027-eventos-${today()}.csv`,'﻿'+['Início','Fim','Evento','Categoria','Última alteração','Alterado por'].map(q).join(';')+'\r\n'+rows.join('\r\n'),'text/csv;charset=utf-8');
+  const rows=ALL.map(ev=>[br(ev.s),ev.e?br(ev.e):'',timeTxt(ev),ev.t,CATN[ev.c]||'Sem cor',ev.r?repTxt(ev):'',ev.at?fmtAt(ev.at):'',ev.by].map(q).join(';'));
+  save(`calendario-2027-eventos-${today()}.csv`,'﻿'+['Início','Fim','Horário','Evento','Categoria','Repetição','Última alteração','Alterado por'].map(q).join(';')+'\r\n'+rows.join('\r\n'),'text/csv;charset=utf-8');
 });
 $('dPt').addEventListener('click',()=>{
   const ks=[...new Set([...Object.keys(pts),...Object.keys(DAY)])].sort();
